@@ -3,8 +3,11 @@ import { useState } from 'react'
 const SLATS = 14
 const KEY = 'shutter-intro-seen'
 
-function alreadySeen() {
+// The intro is desktop only. On phones it would delay the page, which hurts
+// speed and ad performance, so phones go straight to the content.
+function shouldSkip() {
   try {
+    if (window.matchMedia('(max-width: 799px)').matches) return true
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true
     return sessionStorage.getItem(KEY) === '1'
   } catch {
@@ -22,7 +25,7 @@ function remember() {
 
 // A stack of steel slats that lifts once, like a roller shutter, to reveal the page.
 export default function ShutterIntro() {
-  const [done, setDone] = useState(alreadySeen)
+  const [done, setDone] = useState(shouldSkip)
 
   if (done) return null
 

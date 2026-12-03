@@ -16,7 +16,13 @@ function GroopacPanel() {
     <Panel to="/groopac">
       <Photo tone="gold" label="Photo GROOPAC à ajouter" />
       <div className="panel-body">
-        <img src="/logos/groopac.png" alt="GROOPAC" className="panel-logo" />
+        <img
+          src="/logos/groopac.webp"
+          width="280"
+          height="280"
+          alt="GROOPAC"
+          className="panel-logo"
+        />
         <p>
           Volets roulants métalliques : fabrication de lames, fourniture,
           installation et service après-vente.
@@ -32,7 +38,13 @@ function FabrikaferPanel() {
     <Panel to="/fabrikafer">
       <Photo tone="navy" label="Photo FABRIKAFER à ajouter" />
       <div className="panel-body">
-        <img src="/logos/fabrikafer.png" alt="FABRIKAFER" className="panel-logo" />
+        <img
+          src="/logos/fabrikafer.webp"
+          width="325"
+          height="264"
+          alt="FABRIKAFER"
+          className="panel-logo"
+        />
         <p>
           Motorisation, automatisation de portails, vidéosurveillance,
           installation et maintenance.

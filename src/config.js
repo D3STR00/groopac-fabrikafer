@@ -1,16 +1,24 @@
 // Contact details. Fill these in later.
-// WhatsApp format: country code + number, digits only. Example: '212600000000'
-// While a number is empty, the WhatsApp button stays disabled.
+// Format: country code + number, digits only. Example for Morocco: '212612345678'
+// Empty numbers keep the matching buttons greyed out.
 export const CONTACT = {
   groopac: {
     whatsapp: '',
+    phone: '',
   },
   fabrikafer: {
     whatsapp: '',
+    phone: '',
   },
 }
 
-export function whatsappLink(number, message) {
+export function whatsappLink(number, message = '') {
   if (!number) return null
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+  const text = message ? `?text=${encodeURIComponent(message)}` : ''
+  return `https://wa.me/${number}${text}`
+}
+
+export function telLink(number) {
+  if (!number) return null
+  return `tel:+${number}`
 }
