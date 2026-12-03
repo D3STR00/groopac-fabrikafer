@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import Photo from '../components/Photo.jsx'
+import { BrandPage, Section, Chips } from '../components/Layout.jsx'
 import { CONTACT, whatsappLink } from '../config.js'
 
 const SLAT_TYPES = [
@@ -26,7 +27,14 @@ const THICKNESSES = [
 
 const WIDTHS = ['10,5 cm', '11,5 cm']
 
-const SOURCED = [
+const SPECS = [
+  { term: 'Matière', detail: 'Acier galvanisé' },
+  { term: 'Épaisseurs', detail: '6/10 à 9/10' },
+  { term: 'Largeurs de lame', detail: '10,5 cm et 11,5 cm' },
+  { term: 'Finition', detail: 'Peinture liquide, couleur au choix' },
+]
+
+const ALSO = [
   'Coulisses',
   'Fonds de lame',
   'Tabliers complets',
@@ -49,13 +57,21 @@ const EMPTY = {
   notes: '',
 }
 
-export default function Groopac() {
-  const [form, setForm] = useState(EMPTY)
+function Field({ label, wide, children }) {
+  return (
+    <label className={wide === 'full' ? 'field field-full' : 'field'}>
+      {label}
+      {children}
+    </label>
+  )
+}
 
+function QuoteForm() {
+  const [form, setForm] = useState(EMPTY)
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
   const message = [
-    'Bonjour GROOPAC, je souhaite une demande de devis.',
+    'Bonjour GROOPAC, je souhaite recevoir un devis.',
     '',
     `Type de lame : ${form.slat}`,
     `Épaisseur : ${form.thickness}`,
@@ -72,196 +88,146 @@ export default function Groopac() {
   ].join('\n')
 
   const link = whatsappLink(CONTACT.groopac.whatsapp, message)
-  const ready = form.name.trim() && form.phone.trim()
 
   const submit = (e) => {
     e.preventDefault()
-    if (link && ready) window.open(link, '_blank', 'noopener')
+    if (link) window.open(link, '_blank', 'noopener')
   }
 
   return (
-    <div className="page">
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <Link to="/" className="back">← Retour</Link>
-          <img src="/logos/groopac.png" alt="GROOPAC" className="topbar-logo" />
-        </div>
-      </header>
-
-      <main>
-        <section className="container brand-hero">
-          <h1 className="title-groopac">Confort &amp; Robustesse</h1>
-          <p>
-            Lames de volets roulants en acier galvanisé, fabriquées dans notre
-            atelier. Fourniture, installation et service après-vente.
-          </p>
-          <a href="#devis" className="btn btn-groopac">Demander un devis</a>
-        </section>
-
-        <section className="container section">
-          <h2 className="section-title">Nos lames fabriquées en atelier</h2>
-          <p className="section-lead">
-            Acier galvanisé, épaisseurs de 6/10 à 9/10, largeurs 10,5 et
-            11,5 cm. Peinture liquide au pistolet, dans la couleur de votre
-            choix.
-          </p>
-          <div className="grid-4">
+    <form className="form" onSubmit={submit}>
+      <div className="form-grid">
+        <Field label="Type de lame">
+          <select value={form.slat} onChange={set('slat')}>
             {SLAT_TYPES.map((s) => (
-              <div key={s.id} className="tile">
-                <div className="tile-photo">Photo à venir</div>
-                <h3>{s.name}</h3>
-                <p>{s.text}</p>
-              </div>
+              <option key={s.id}>{s.name}</option>
             ))}
-          </div>
-        </section>
+          </select>
+        </Field>
 
-        <section className="container section">
-          <h2 className="section-title">Aussi disponible</h2>
-          <p className="section-lead">
-            Nous fournissons et installons des volets roulants complets.
-          </p>
-          <div className="chips">
-            {SOURCED.map((s) => (
-              <span key={s} className="chip">{s}</span>
+        <Field label="Épaisseur">
+          <select value={form.thickness} onChange={set('thickness')}>
+            {THICKNESSES.map((t) => (
+              <option key={t.value} value={t.value}>{t.label}</option>
             ))}
-          </div>
-        </section>
+          </select>
+        </Field>
 
-        <section id="devis" className="container section">
+        <Field label="Largeur de lame">
+          <select value={form.width} onChange={set('width')}>
+            {WIDTHS.map((w) => (
+              <option key={w}>{w}</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Couleur souhaitée">
+          <input
+            value={form.colour}
+            onChange={set('colour')}
+            placeholder="Ex. blanc, gris anthracite"
+          />
+        </Field>
+
+        <Field label="Hauteur (cm)">
+          <input type="number" min="0" value={form.height} onChange={set('height')} />
+        </Field>
+
+        <Field label="Largeur (cm)">
+          <input type="number" min="0" value={form.length} onChange={set('length')} />
+        </Field>
+
+        <Field label="Quantité">
+          <input type="number" min="1" value={form.quantity} onChange={set('quantity')} />
+        </Field>
+
+        <Field label="Installation nécessaire ?">
+          <select value={form.installation} onChange={set('installation')}>
+            <option>Non</option>
+            <option>Oui</option>
+          </select>
+        </Field>
+
+        <Field label="Nom *">
+          <input value={form.name} onChange={set('name')} required />
+        </Field>
+
+        <Field label="Téléphone *">
+          <input type="tel" value={form.phone} onChange={set('phone')} required />
+        </Field>
+
+        <Field label="Ville">
+          <input value={form.city} onChange={set('city')} />
+        </Field>
+
+        <Field label="Remarques" wide="full">
+          <textarea rows="3" value={form.notes} onChange={set('notes')} />
+        </Field>
+      </div>
+
+      <p className="hint">
+        Vous pourrez joindre une photo de votre fenêtre dans la conversation
+        WhatsApp.
+      </p>
+
+      <button type="submit" className="btn btn-groopac btn-wide" disabled={!link}>
+        {link ? 'Envoyer la demande sur WhatsApp' : 'WhatsApp bientôt disponible'}
+      </button>
+    </form>
+  )
+}
+
+export default function Groopac() {
+  return (
+    <BrandPage>
+      <section className="container brand-hero">
+        <img src="/logos/groopac.png" alt="GROOPAC" className="hero-logo" />
+        <h1>Lames de volets roulants, fabriquées dans notre atelier.</h1>
+        <p>
+          Fabrication, fourniture, installation et service après-vente de
+          volets roulants métalliques.
+        </p>
+        <a href="#devis" className="btn btn-groopac">Demander un devis</a>
+        <Photo tone="gold" ratio="wide" label="Photo GROOPAC à ajouter" />
+      </section>
+
+      <Section title="Quatre types de lames">
+        <dl className="specs">
+          {SPECS.map((s) => (
+            <div key={s.term}>
+              <dt>{s.term}</dt>
+              <dd>{s.detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="grid-4">
+          {SLAT_TYPES.map((s) => (
+            <article key={s.id} className="tile">
+              <Photo tone="gold" label="Photo à ajouter" />
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        title="Aussi disponible"
+        lead="Nous fournissons et installons aussi des volets roulants complets."
+      >
+        <Chips items={ALSO} />
+      </Section>
+
+      <section id="devis" className="container section quote">
+        <div className="quote-intro">
           <h2 className="section-title">Demande de devis</h2>
           <p className="section-lead">
-            Remplissez le formulaire. Notre équipe étudie votre demande et
-            vous répond avec un devis. Aucun prix n’est affiché ici.
+            Décrivez votre besoin. Notre équipe étudie votre demande et vous
+            répond avec un devis. Aucun prix n’est affiché sur le site.
           </p>
-
-          <form className="form" onSubmit={submit}>
-            <div className="form-grid">
-              <label>
-                Type de lame
-                <select value={form.slat} onChange={set('slat')}>
-                  {SLAT_TYPES.map((s) => (
-                    <option key={s.id}>{s.name}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Épaisseur
-                <select value={form.thickness} onChange={set('thickness')}>
-                  {THICKNESSES.map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Largeur de lame
-                <select value={form.width} onChange={set('width')}>
-                  {WIDTHS.map((w) => (
-                    <option key={w}>{w}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Couleur souhaitée
-                <input
-                  value={form.colour}
-                  onChange={set('colour')}
-                  placeholder="Ex. blanc, gris anthracite"
-                />
-              </label>
-
-              <label>
-                Hauteur (cm)
-                <input
-                  type="number"
-                  min="0"
-                  value={form.height}
-                  onChange={set('height')}
-                />
-              </label>
-
-              <label>
-                Largeur (cm)
-                <input
-                  type="number"
-                  min="0"
-                  value={form.length}
-                  onChange={set('length')}
-                />
-              </label>
-
-              <label>
-                Quantité
-                <input
-                  type="number"
-                  min="1"
-                  value={form.quantity}
-                  onChange={set('quantity')}
-                />
-              </label>
-
-              <label>
-                Installation nécessaire ?
-                <select value={form.installation} onChange={set('installation')}>
-                  <option>Non</option>
-                  <option>Oui</option>
-                </select>
-              </label>
-
-              <label>
-                Nom *
-                <input value={form.name} onChange={set('name')} required />
-              </label>
-
-              <label>
-                Téléphone *
-                <input
-                  type="tel"
-                  value={form.phone}
-                  onChange={set('phone')}
-                  required
-                />
-              </label>
-
-              <label>
-                Ville
-                <input value={form.city} onChange={set('city')} />
-              </label>
-
-              <label className="full">
-                Remarques
-                <textarea
-                  rows="3"
-                  value={form.notes}
-                  onChange={set('notes')}
-                />
-              </label>
-            </div>
-
-            <p className="hint">
-              Vous pourrez joindre une photo de votre fenêtre directement dans
-              la conversation WhatsApp.
-            </p>
-
-            <button
-              type="submit"
-              className="btn btn-groopac btn-wide"
-              disabled={!link}
-            >
-              {link
-                ? 'Envoyer la demande sur WhatsApp'
-                : 'WhatsApp bientôt disponible'}
-            </button>
-          </form>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <div className="container">GROOPAC · Confort &amp; Robustesse</div>
-      </footer>
-    </div>
+        </div>
+        <QuoteForm />
+      </section>
+    </BrandPage>
   )
 }
